@@ -1,0 +1,81 @@
+kdb:
+  host: 127.0.0.1
+  port: 15002
+session:
+  start_utc: '03:45'   # 09:15 IST
+  end_utc: '10:00'     # 15:30 IST
+  minutes_per_day: 375
+defaults:
+  start: '03012022'
+  end: '03092022'
+stage1:
+  CALENDAR_INTERVAL: 1min
+  TRADES_PER_BUCKET: 100
+  BUCKET_VOLUME: 5000
+stage3:
+  VPIN_WINDOW: 50
+  DOF: normal
+  ROLLING_RESET: continuous
+  SIGMA_MODE: rolling
+  SIGMA_WINDOW: 50
+  SIGMA_MIN_PERIODS: 20
+  SIGMA_RESET: continuous
+  RFOI_CDF_WINDOW: 50        # past-only normal-CDF reference window (shift(1); no look-ahead)
+stage4:
+  MF_BASE_FREQ: 1min
+  MF_BUCKETS_PER_DAY: 375
+  MF_SCALES:
+  - 1
+  - 5
+  - 15
+  MF_PROXY: trade_count
+  MF_GAMMAS:
+  - 0.5
+  - 1.0
+  - 1.5
+  MF_CLOCKS:
+  - name: MF-1
+    gamma: 0.5
+  - name: MF-2
+    gamma: 1.0
+  - name: MF-3
+    gamma: 1.5
+  - name: MF
+    gamma: 1.0   # equal-weighted multiscale (geometric mean) clock; canonical alias of gamma=1.0
+stage7:
+  enabled: true
+  intervals: [1min, 5min, 15min]  # calibrated intervals; 1min is canonical (latent clock source)
+  interval: 1min
+  volume_col: vol
+  calibration_fraction: 0.40
+  min_calibration_days: 5
+  max_calibration_days: 5
+  seasonality_floor: 0.05
+  quadrature_nodes: 30
+  optimiser_maxiter: 500
+  optimiser_starts: 6
+  random_seed: 12345
+  phi_bounds: [0.001, 0.999]
+  log_q_bounds: [-12.0, 4.0]
+  log_shape_bounds: [-2.0, 12.0]
+  mu_bounds_width: 5.0
+stage8:
+  use_stage3_rfoi: true
+  prefer_existing_rfoi: true
+  event_clocks:
+  - calendar
+  - transaction
+  - volume
+  - MF-1
+  - MF-2
+  - MF-3
+  - MF
+  history_window: 500
+  min_periods: 100
+  upper_quantile: 0.95
+  threshold_mode: rolling
+outputs:
+  results_root: 'results'
+  stage7_results: stage7_results
+  stage8_results: stage8_results
+  analytics: analytics

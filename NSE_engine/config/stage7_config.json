@@ -1,0 +1,33 @@
+{
+  "interval": "1min",
+  "session_start": "03:45",
+  "session_end": "10:00",
+  "volume_col": "vol",
+  "calibration_fraction": 0.4,
+  "min_calibration_days": 5,
+  "max_calibration_days": 5,
+  "seasonality_floor": 0.05,
+  "quadrature_nodes": 30,
+  "optimiser_maxiter": 500,
+  "optimiser_starts": 6,
+  "random_seed": 12345,
+  "phi_bounds": [
+    0.001,
+    0.999
+  ],
+  "log_q_bounds": [
+    -12.0,
+    4.0
+  ],
+  "log_shape_bounds": [
+    -2.0,
+    12.0
+  ],
+  "mu_bounds_width": 5.0,
+  "intervals": [
+    "1min",
+    "5min",
+    "15min"
+  ],
+  "session_minutes_per_day": 375
+}
