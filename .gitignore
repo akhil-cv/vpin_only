@@ -222,6 +222,5 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Generated pipeline outputs (regenerable; keep configs/source)
-/stage7_results/
-/stage8_results/
+/abnormal_rfoi/
 /analytics/

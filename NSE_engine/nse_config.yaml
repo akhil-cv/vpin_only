@@ -48,33 +48,14 @@ common:
       gamma: 1.5
     - name: MF
       gamma: 1.0
-  stage7:
-    enabled: true
-    intervals:
-    - 1min
-    - 5min
-    - 15min
-    interval: 1min
-    volume_col: vol
-    calibration_fraction: 0.4
-    min_calibration_days: 5
-    max_calibration_days: 5
-    seasonality_floor: 0.05
-    quadrature_nodes: 30
-    optimiser_maxiter: 500
-    optimiser_starts: 6
-    random_seed: 12345
-    phi_bounds:
-    - 0.001
-    - 0.999
-    log_q_bounds:
-    - -12.0
-    - 4.0
-    log_shape_bounds:
-    - -2.0
-    - 12.0
-    mu_bounds_width: 5.0
-  stage8:
+  data:
+    source: nse_kdb
+    path: ''
+    session:
+      tz: Asia/Kolkata
+      start: '09:15'
+      end: '15:30'
+  abnormal_rfoi:
     use_stage3_rfoi: true
     prefer_existing_rfoi: true
     event_clocks:
@@ -91,8 +72,7 @@ common:
     threshold_mode: rolling
   outputs:
     results_root: Z:\NSE\data_cache\Results\VPIN
-    stage7_results: stage7_results
-    stage8_results: stage8_results
+    abnormal_rfoi_results: abnormal_rfoi
     analytics: analytics
 symbols:
 - ticker: RELIANCE

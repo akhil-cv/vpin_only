@@ -31,7 +31,6 @@ COMMON_CONFIG_FILE = BASE_DIR / "common_config.yaml"
 STOCK_CONFIG_FILE = BASE_DIR / "stock.yaml"
 RESOLVED_CONFIG_FILE = BASE_DIR / "nse_config.yaml"
 CONFIG_DIR = BASE_DIR / "config"
-STAGE7_CONFIG_FILE = CONFIG_DIR / "stage7_config.json"
 
 
 def default_common_config() -> dict[str, Any]:
@@ -71,25 +70,12 @@ def default_common_config() -> dict[str, Any]:
                 {"name": "MF", "gamma": 1.0},  # equal-weighted multiscale clock
             ],
         },
-        "stage7": {
-            "enabled": True,
-            "intervals": ["1min", "5min", "15min"],
-            "interval": "1min",
-            "volume_col": "vol",
-            "calibration_fraction": 0.40,
-            "min_calibration_days": 5,
-            "max_calibration_days": 5,
-            "seasonality_floor": 0.05,
-            "quadrature_nodes": 30,
-            "optimiser_maxiter": 500,
-            "optimiser_starts": 6,
-            "random_seed": 12345,
-            "phi_bounds": [0.001, 0.999],
-            "log_q_bounds": [-12.0, 4.0],
-            "log_shape_bounds": [-2.0, 12.0],
-            "mu_bounds_width": 5.0,
+        "data": {
+            "source": "nse_kdb",  # nse_kdb | iex | file
+            "path": "",
+            "session": {"tz": "Asia/Kolkata", "start": "09:15", "end": "15:30"},
         },
-        "stage8": {
+        "abnormal_rfoi": {
             "use_stage3_rfoi": True,
             "prefer_existing_rfoi": True,
             "history_window": 500,
@@ -100,8 +86,7 @@ def default_common_config() -> dict[str, Any]:
         },
         "outputs": {
             "results_root": r"Z:\NSE\data_cache\Results\VPIN",
-            "stage7_results": "stage7_results",
-            "stage8_results": "stage8_results",
+            "abnormal_rfoi_results": "abnormal_rfoi",
             "analytics": "analytics",
         },
     }
@@ -119,39 +104,6 @@ def save_yaml(path: Path, data: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         yaml.safe_dump(data, f, sort_keys=False, allow_unicode=False)
-
-
-def stage7_config_from_common(common: dict[str, Any]) -> dict[str, Any]:
-    """Build the single Stage 7 config snapshot shared by local, notebook, and HPC runs.
-
-    common_config.yaml `stage7:` is the only editable source; this delegates to
-    Stage7GammaConfig.from_mapping so no consumer re-implements the mapping.
-    """
-    from dataclasses import asdict
-
-    from engine.stage7_gamma_volume import Stage7GammaConfig
-
-    session = common.get("session", {})
-    s7 = common.get("stage7", {})
-    cfg = Stage7GammaConfig.from_mapping(s7, session=session)
-    base = asdict(cfg)
-    # JSON serialises tuples as lists; Stage7GammaConfig accepts both.
-    base["phi_bounds"] = list(base["phi_bounds"])
-    base["log_q_bounds"] = list(base["log_q_bounds"])
-    base["log_shape_bounds"] = list(base["log_shape_bounds"])
-    base["intervals"] = list(s7.get("intervals") or [s7.get("interval", cfg.interval)])
-    base["session_minutes_per_day"] = int(session.get("minutes_per_day", 375))
-    return base
-
-
-def write_stage7_config(common: dict[str, Any], path: Path = STAGE7_CONFIG_FILE) -> Path:
-    """Write NSE_engine/config/stage7_config.json (consumed by HPC calibration)."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    payload = stage7_config_from_common(common)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
-        f.write("\n")
-    return path
 
 
 def prompt(text: str) -> str:
@@ -595,8 +547,6 @@ def build_resolved_config(common: dict[str, Any], stock_cfg: dict[str, dict[str,
 
 def main() -> None:
     common = ensure_common_config()
-    cfg_path = write_stage7_config(common)
-    print(f"Wrote Stage 7 HPC config: {cfg_path}")
     symbols = read_tickers(TICKERS_FILE, common.get("defaults", {}))
     print(f"Loaded {len(symbols)} ticker(s) from {TICKERS_FILE}: {[s['ticker'] for s in symbols]}")
 
